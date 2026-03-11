@@ -1,0 +1,632 @@
+/* ===== Synapse Connector - Floating Action Button ===== */
+#synapse-fab {
+    position: fixed;
+    z-index: 9999;
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    background: #4a4a4a;
+    color: white;
+    border: none;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.5);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 24px;
+    transition: transform 0.2s, background 0.3s;
+    user-select: none;
+    touch-action: none; /* fix mobile drag */
+}
+#synapse-fab:hover {
+    transform: scale(1.05);
+}
+#synapse-fab:active {
+    transform: scale(0.95);
+}
+
+/* 顶部菜单按钮样式（用于融合进 ST） */
+#synapse-topbar-btn {
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.2s, opacity 0.2s;
+}
+#synapse-topbar-btn:hover {
+    opacity: 0.8;
+}
+
+#synapse-fab.connected {
+    background: linear-gradient(135deg, #00c853, #00e676);
+}
+
+#synapse-fab.disconnected {
+    background: linear-gradient(135deg, #d32f2f, #ff5252);
+}
+
+#synapse-fab.connecting {
+    background: linear-gradient(135deg, #ff8f00, #ffc107);
+}
+
+/* Pulse animation for connecting state */
+#synapse-fab.connecting::after {
+    content: '';
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    border: 2px solid rgba(255, 193, 7, 0.6);
+    animation: synapse-pulse 1.5s ease-out infinite;
+}
+
+@keyframes synapse-pulse {
+    0% { transform: scale(1); opacity: 1; }
+    100% { transform: scale(1.8); opacity: 0; }
+}
+
+/* ===== Synapse Panel ===== */
+#synapse-panel {
+    display: none;
+    position: fixed;
+    width: 400px;
+    max-height: 80vh;
+    z-index: 10001;
+    border-radius: 16px;
+    background: var(--SmartThemeBlurTintColor, rgba(20, 20, 30, 0.92));
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    box-shadow: 0 12px 48px rgba(0, 0, 0, 0.5);
+    overflow: hidden;
+    flex-direction: column;
+    font-family: inherit;
+    color: var(--SmartThemeBodyColor, #e0e0e0);
+}
+
+#synapse-panel.open {
+    display: flex;
+}
+
+#synapse-panel.synapse-dropdown-mode {
+    border-radius: 12px;
+}
+
+/* View Container */
+.synapse-view {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-height: 0; /* Important for firefox/safari flex overflow */
+}
+
+/* Panel Header */
+.synapse-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 20px;
+    background: rgba(255, 255, 255, 0.04);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    flex-shrink: 0;
+}
+
+.synapse-header-title {
+    font-size: 16px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.synapse-header-title .fa-brain {
+    color: #7c4dff;
+    font-size: 18px;
+}
+
+.synapse-close-btn {
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    border: none;
+    background: rgba(255, 255, 255, 0.06);
+    color: var(--SmartThemeBodyColor, #aaa);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    transition: background 0.2s;
+}
+
+.synapse-close-btn:hover {
+    background: rgba(255, 255, 255, 0.12);
+}
+
+/* Connection Status Bar */
+.synapse-status-bar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 20px;
+    background: rgba(255, 255, 255, 0.02);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    flex-shrink: 0;
+}
+
+.synapse-status-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: #555;
+    flex-shrink: 0;
+    transition: background 0.3s;
+}
+
+.synapse-status-dot.connected { background: #00e676; box-shadow: 0 0 8px rgba(0, 230, 118, 0.5); }
+.synapse-status-dot.disconnected { background: #ff5252; }
+.synapse-status-dot.connecting { background: #ffc107; animation: synapse-blink 1s infinite; }
+
+@keyframes synapse-blink {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.3; }
+}
+
+.synapse-status-text {
+    font-size: 13px;
+    flex: 1;
+}
+
+.synapse-reconnect-btn {
+    padding: 4px 12px;
+    border-radius: 6px;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    background: transparent;
+    color: var(--SmartThemeBodyColor, #ccc);
+    cursor: pointer;
+    font-size: 12px;
+    transition: background 0.2s;
+}
+
+.synapse-reconnect-btn:hover {
+    background: rgba(255, 255, 255, 0.08);
+}
+
+/* Connection Settings (host/port) */
+.synapse-conn-settings {
+    padding: 12px 20px;
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    flex-shrink: 0;
+}
+
+.synapse-conn-settings label {
+    font-size: 12px;
+    color: var(--SmartThemeBodyColor, #aaa);
+    white-space: nowrap;
+}
+
+.synapse-conn-settings input {
+    flex: 1;
+    min-width: 0;
+    padding: 6px 10px;
+    border-radius: 6px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    background: rgba(255, 255, 255, 0.05);
+    color: var(--SmartThemeBodyColor, #e0e0e0);
+    font-size: 13px;
+}
+
+.synapse-port-input {
+    width: 70px !important;
+    flex: 0 0 70px !important;
+}
+
+/* Panel Body (scrollable settings area) */
+.synapse-body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 8px 0;
+}
+
+.synapse-body::-webkit-scrollbar {
+    width: 4px;
+}
+
+.synapse-body::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.15);
+    border-radius: 4px;
+}
+
+/* Section / Group */
+.synapse-section {
+    padding: 0 20px;
+    margin-bottom: 4px;
+}
+
+.synapse-section-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 0 6px;
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--SmartThemeBodyColor, #888);
+    cursor: pointer;
+    user-select: none;
+}
+
+.synapse-section-header i {
+    font-size: 10px;
+    transition: transform 0.2s;
+}
+
+.synapse-section-header.collapsed i {
+    transform: rotate(-90deg);
+}
+
+.synapse-section-content.collapsed {
+    display: none;
+}
+
+/* Hide spin buttons for number inputs */
+#synapse-panel input[type="number"]::-webkit-inner-spin-button,
+#synapse-panel input[type="number"]::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+}
+
+#synapse-panel input[type="number"] {
+    -moz-appearance: textfield; /* Firefox */
+}
+
+/* Setting Row */
+.synapse-setting {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 0;
+    gap: 12px;
+}
+
+.synapse-setting-label {
+    font-size: 13px;
+    color: var(--SmartThemeBodyColor, #ccc);
+    flex-shrink: 0;
+    min-width: 100px;
+}
+
+.synapse-setting-label .synapse-key-hint {
+    display: block;
+    font-size: 10px;
+    color: var(--SmartThemeBodyColor, #666);
+    margin-top: 2px;
+    font-family: monospace;
+}
+
+.synapse-setting input[type="text"],
+.synapse-setting input[type="password"],
+.synapse-setting input[type="number"],
+.synapse-setting select {
+    flex: 1;
+    min-width: 0;
+    padding: 7px 10px;
+    border-radius: 8px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    background: rgba(255, 255, 255, 0.05);
+    color: var(--SmartThemeBodyColor, #e0e0e0);
+    font-size: 13px;
+    transition: border-color 0.2s;
+}
+
+.synapse-setting input:focus,
+.synapse-setting select:focus {
+    outline: none;
+    border-color: #7c4dff;
+}
+
+.synapse-setting select {
+    cursor: pointer;
+    appearance: none;
+    -webkit-appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%23888' d='M6 8L1 3h10z'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 10px center;
+    padding-right: 28px;
+}
+
+/* Toggle switch */
+.synapse-toggle {
+    position: relative;
+    width: 42px;
+    height: 24px;
+    flex-shrink: 0;
+}
+
+.synapse-toggle input {
+    opacity: 0;
+    width: 0;
+    height: 0;
+}
+
+.synapse-toggle-slider {
+    position: absolute;
+    inset: 0;
+    background: rgba(255, 255, 255, 0.12);
+    border-radius: 12px;
+    cursor: pointer;
+    transition: background 0.3s;
+}
+
+.synapse-toggle-slider::before {
+    content: '';
+    position: absolute;
+    width: 18px;
+    height: 18px;
+    left: 3px;
+    bottom: 3px;
+    background: #fff;
+    border-radius: 50%;
+    transition: transform 0.3s;
+}
+
+.synapse-toggle input:checked + .synapse-toggle-slider {
+    background: #7c4dff;
+}
+
+.synapse-toggle input:checked + .synapse-toggle-slider::before {
+    transform: translateX(18px);
+}
+
+/* Navigation Menu */
+.synapse-nav-menu {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    padding: 16px 20px;
+}
+
+.synapse-nav-btn {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    padding: 16px 8px;
+    border-radius: 12px;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    background: rgba(255, 255, 255, 0.04);
+    color: var(--SmartThemeBodyColor, #ccc);
+    cursor: pointer;
+    font-size: 12px;
+    transition: background 0.2s, border-color 0.2s, transform 0.15s;
+}
+
+.synapse-nav-btn i {
+    font-size: 20px;
+    color: #b388ff;
+}
+
+.synapse-nav-btn:hover {
+    background: rgba(124, 77, 255, 0.12);
+    border-color: rgba(124, 77, 255, 0.3);
+    transform: translateY(-2px);
+}
+
+.synapse-nav-btn:active {
+    transform: scale(0.97);
+}
+
+/* Sub-view Header */
+.synapse-sub-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 20px;
+    font-size: 14px;
+    font-weight: 600;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    color: var(--SmartThemeBodyColor, #ddd);
+}
+
+.synapse-back-btn {
+    width: 30px;
+    height: 30px;
+    border-radius: 8px;
+    border: none;
+    background: rgba(255, 255, 255, 0.06);
+    color: var(--SmartThemeBodyColor, #aaa);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    transition: background 0.2s;
+}
+
+.synapse-back-btn:hover {
+    background: rgba(255, 255, 255, 0.12);
+}
+
+/* Placeholder views */
+.synapse-placeholder {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 48px 20px;
+    color: rgba(255, 255, 255, 0.25);
+    gap: 12px;
+}
+
+.synapse-placeholder i {
+    font-size: 40px;
+}
+
+.synapse-placeholder p {
+    font-size: 14px;
+    margin: 0;
+}
+
+/* Panel Footer */
+.synapse-footer {
+    display: flex;
+    gap: 8px;
+    padding: 12px 20px;
+    border-top: 1px solid rgba(255, 255, 255, 0.06);
+    flex-shrink: 0;
+}
+
+.synapse-btn {
+    flex: 1;
+    padding: 8px 16px;
+    border-radius: 8px;
+    border: none;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 500;
+    transition: background 0.2s, transform 0.1s;
+}
+
+.synapse-btn:active {
+    transform: scale(0.97);
+}
+
+.synapse-btn-primary {
+    background: linear-gradient(135deg, #7c4dff, #651fff);
+    color: #fff;
+}
+
+.synapse-btn-primary:hover {
+    background: linear-gradient(135deg, #651fff, #6200ea);
+}
+
+.synapse-btn-primary:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.synapse-btn-secondary {
+    background: rgba(255, 255, 255, 0.08);
+    color: var(--SmartThemeBodyColor, #ccc);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.synapse-btn-secondary:hover {
+    background: rgba(255, 255, 255, 0.12);
+}
+
+/* Toast notification inside panel */
+.synapse-toast {
+    position: absolute;
+    bottom: 70px;
+    left: 50%;
+    transform: translateX(-50%);
+    padding: 8px 16px;
+    border-radius: 8px;
+    font-size: 12px;
+    color: #fff;
+    opacity: 0;
+    transition: opacity 0.3s;
+    pointer-events: none;
+    z-index: 10;
+    white-space: nowrap;
+}
+
+.synapse-toast.success { background: rgba(0, 200, 83, 0.85); }
+.synapse-toast.error { background: rgba(211, 47, 47, 0.85); }
+.synapse-toast.show { opacity: 1; }
+
+/* Model field with fetch button */
+.synapse-model-wrap {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    gap: 6px;
+    position: relative;
+}
+
+.synapse-model-wrap input[type="text"] {
+    flex: 1;
+    min-width: 0;
+}
+
+.synapse-fetch-models-btn {
+    width: 34px;
+    height: 34px;
+    border-radius: 8px;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    background: rgba(124, 77, 255, 0.15);
+    color: #b388ff;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    flex-shrink: 0;
+    transition: background 0.2s, color 0.2s;
+}
+
+.synapse-fetch-models-btn:hover {
+    background: rgba(124, 77, 255, 0.3);
+    color: #e0c0ff;
+}
+
+.synapse-fetch-models-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+/* Model dropdown */
+.synapse-model-dropdown {
+    display: none;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    margin-top: 4px;
+    max-height: 400px;
+    overflow-y: auto;
+    border-radius: 8px;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    background: var(--SmartThemeBlurTintColor, rgba(30, 30, 40, 0.97));
+    backdrop-filter: blur(12px);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+    z-index: 10;
+}
+
+.synapse-model-dropdown.open {
+    display: block;
+}
+
+.synapse-model-dropdown::-webkit-scrollbar {
+    width: 4px;
+}
+
+.synapse-model-dropdown::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.15);
+    border-radius: 4px;
+}
+
+.synapse-model-option {
+    padding: 8px 12px;
+    font-size: 12px;
+    cursor: pointer;
+    transition: background 0.15s;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    color: var(--SmartThemeBodyColor, #ddd);
+}
+
+.synapse-model-option:hover {
+    background: rgba(124, 77, 255, 0.2);
+}
+
+.synapse-model-option:not(:last-child) {
+    border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+}
+
